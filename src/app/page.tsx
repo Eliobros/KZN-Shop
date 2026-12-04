@@ -15,7 +15,7 @@ import { getCategoryMinPrices, getProducts } from "@/lib/products";
  * ------------------------------------------------------------------ */
 
 // Imagem de destaque do hero. Coloque o ficheiro em /public e indique o caminho, ex.: "/hero.jpg".
-const HERO_IMAGE = "";
+const HERO_IMAGE = "/04056d53-873f-42a8-845d-d1774bf37cd5.jpg";
 const HERO_TAG = "Novos Fatos de Treino KZN disponíveis.";
 
 // `nome` tem de ser igual a uma categoria de src/lib/catalog.ts.
