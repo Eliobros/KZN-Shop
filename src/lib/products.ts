@@ -35,3 +35,11 @@ export async function getProducts(filter: { categoria?: string; colecao?: string
 }
 
 export const getProductBySlug = cache(async (slug: string) => db.product.findFirst({ where: { slug, ativo: true } }));
+
+/** Preco mais baixo por categoria, entre os produtos ativos. Calculado em JS (o groupBy do Prisma nao e fiavel no MongoDB). */
+export async function getCategoryMinPrices(): Promise<Record<string, number>> {
+  const rows = await db.product.findMany({ where: { ativo: true }, select: { categoria: true, preco: true } });
+  const min: Record<string, number> = {};
+  for (const r of rows) if (!(r.categoria in min) || r.preco < min[r.categoria]) min[r.categoria] = r.preco;
+  return min;
+}

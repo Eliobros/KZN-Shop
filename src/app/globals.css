@@ -21,11 +21,13 @@ body {
   font-family: var(--font-sans);
 }
 
-h1,
-h2,
-h3 {
-  color: var(--color-ink);
-  letter-spacing: -0.02em;
+@layer base {
+  h1,
+  h2,
+  h3 {
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
+  }
 }
 
 /* Mapa Leaflet em tons de cinza, coerente com a identidade preto e branco */

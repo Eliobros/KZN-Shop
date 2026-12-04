@@ -43,3 +43,5 @@ next-env.d.ts
 
 # documentacao de terceiros
 docs.txt
+
+.vercel
