@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("MONGODB_URI")
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum CodePurpose {
+  SIGNUP
+  PASSWORD_RESET
+}
+
+model User {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  email           String    @unique
+  passwordHash    String
+  role            Role      @default(CUSTOMER)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  sessions Session[]
+  codes    VerificationCode[]
+  orders   Order[]
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PREPARING
+  REFUND_REQUESTED
+  REFUNDED
+  FAILED
+  CANCELLED
+  SHIPPED
+  DELIVERED
+}
+
+enum DiscountType {
+  PERCENTAGEM
+  VALOR_FIXO
+}
+
+model DiscountCode {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  codigo      String       @unique // maiusculas, ex.: BLACKFRIDAY
+  descricao   String // nome da campanha
+  tipo        DiscountType
+  valor       Float // % (1-90) ou MT
+  minimoCompra Float       @default(0)
+  inicioEm    DateTime?
+  fimEm       DateTime?
+  limiteUsos  Int?
+  usos        Int          @default(0)
+  ativo       Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+enum MetodoEntrega {
+  DOMICILIO
+  LEVANTAMENTO
+}
+
+model Product {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  nome            String
+  slug            String   @unique
+  preco           Float // valor em MT
+  categoria       String // ver src/lib/catalog.ts (CATEGORIAS)
+  colecao         String // ver src/lib/catalog.ts (COLECOES)
+  imagemPrincipal String
+  galeria         String[]
+  tamanhos        String[]
+  cores           String[]
+  tecido          String?
+  descricaoCurta  String
+  descricao       String
+  estoque         Int      @default(10)
+  ativo           Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  orderItems OrderItem[]
+
+  @@index([categoria])
+  @@index([colecao])
+}
+
+model Order {
+  id                  String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId              String      @db.ObjectId
+  user                User        @relation(fields: [userId], references: [id])
+  status              OrderStatus @default(PENDING)
+  subtotal            Float
+  desconto            Float       @default(0)
+  total               Float
+  codigoDesconto      String?
+  nomeCliente         String
+  telefone            String // contacto do cliente
+  telefoneMpesa       String // numero cobrado (84/85 + 7 digitos)
+  metodoEntrega       MetodoEntrega
+  provincia           String // vazio no levantamento
+  cidade              String // vazio no levantamento
+  endereco            String // bairro / ponto de referencia; vazio no levantamento
+  referencePoint      String? // Bairro e ponto de referencia (mesmo texto de `endereco`)
+  latitude            Float? // local exato escolhido no mapa
+  longitude           Float?
+  referenciaPagamento String      @unique // order_id enviado a Skywallet (max. 20 alfanumericos)
+  erroPagamento       String?
+  deliveredAt         DateTime? // preenchido quando o admin marca DELIVERED
+  refundRequestedAt     DateTime?
+  refundReason          String? // motivo relatado pelo cliente
+  refundProofPhotos     String[] // exatamente 2 URLs (Cloudinary)
+  refundProofVideo      String? // URL do video (max. 90 s)
+  refundAdminNote       String? // ID da transacao M-Pesa do reembolso manual
+  refundRejectionReason String? // motivo da recusa
+  createdAt           DateTime    @default(now())
+  updatedAt           DateTime    @updatedAt
+
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderItem {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  orderId    String   @db.ObjectId
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId  String?  @db.ObjectId
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  nome       String // copia do produto no momento da compra
+  imagem     String
+  preco      Float // preco unitario no momento da compra
+  tamanho    String
+  cor        String
+  quantidade Int
+
+  @@index([orderId])
+}
+
+model Session {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  tokenHash String   @unique
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model VerificationCode {
+  id         String      @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String      @db.ObjectId
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose    CodePurpose
+  codeHash   String
+  attempts   Int         @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime    @default(now())
+
+  @@index([userId, purpose])
+}
