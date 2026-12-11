@@ -45,3 +45,6 @@ next-env.d.ts
 docs.txt
 
 .vercel
+
+# projeto separado (tem o seu proprio repositorio git)
+/alauda-api/

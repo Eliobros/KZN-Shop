@@ -44,6 +44,7 @@ export function MenuButton({ account }: Props) {
             </button>
             <Link href="/" onClick={close} className={link}>Início</Link>
             <Link href="/colecoes" onClick={close} className={link}>Coleções</Link>
+            <Link href="/embaixadores" onClick={close} className={link}>Embaixadores</Link>
             {account ? (
               <>
                 <Link href="/conta" onClick={close} className={link}>Olá, {account.name.split(" ")[0]}</Link>

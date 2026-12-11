@@ -175,6 +175,9 @@ export function OrderHistory({ initial, serverNow }: { initial: OrderViewData[];
             </div>
             <div className="text-right">
               <p className="text-base font-black text-ink">{formatMT(o.total)}</p>
+              {!["PENDING", "FAILED", "CANCELLED"].includes(o.status) && (
+                <a href={`/api/pedidos/${o.id}/recibo`} className="text-xs font-medium text-ink underline">Baixar recibo (PDF)</a>
+              )}
               {o.status === "PENDING" && (
                 <Link href={`/pedido/${o.id}`} className="text-xs font-medium text-ink underline">Ver pagamento</Link>
               )}

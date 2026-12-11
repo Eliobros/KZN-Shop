@@ -152,6 +152,12 @@ export function OrderTracker({ order }: { order: OrderView }) {
         </header>
       )}
 
+      {isPaid(status) && (
+        <a href={`/api/pedidos/${order.id}/recibo`} className={`${btnSecondary} w-full py-4`}>
+          Baixar recibo (PDF)
+        </a>
+      )}
+
       {waUrl && (
         <section className="rounded-lg border border-ink p-5">
           <p className="text-sm text-muted">

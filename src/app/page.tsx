@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { AmbassadorGallery } from "@/components/shop/AmbassadorGallery";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { CategoryIcon, type CategoryIconName } from "@/components/shop/CategoryIcon";
 import { btnPrimary, btnSecondary } from "@/components/ui";
 import { categoriaSlug } from "@/lib/catalog";
+import { getAmbassadorPhotos } from "@/lib/ambassadors";
 import { formatMT } from "@/lib/format";
 import { getCategoryMinPrices, getProducts } from "@/lib/products";
 
@@ -15,7 +17,7 @@ import { getCategoryMinPrices, getProducts } from "@/lib/products";
  * ------------------------------------------------------------------ */
 
 // Imagem de destaque do hero. Coloque o ficheiro em /public e indique o caminho, ex.: "/hero.jpg".
-const HERO_IMAGE = "/04056d53-873f-42a8-845d-d1774bf37cd5.jpg";
+const HERO_IMAGE = "/foto_bg.jpg";
 const HERO_TAG = "Novos Fatos de Treino KZN disponíveis.";
 
 // `nome` tem de ser igual a uma categoria de src/lib/catalog.ts.
@@ -115,6 +117,11 @@ async function Featured() {
   );
 }
 
+async function Ambassadors() {
+  const photos = await getAmbassadorPhotos({ take: 8 });
+  return <AmbassadorGallery photos={photos} variant="carousel" />;
+}
+
 export default function Home() {
   return (
     <main>
@@ -167,8 +174,24 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 5. A experiencia KZN */}
+      {/* Embaixadores */}
       <section className="bg-ice">
+        <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+          <Eyebrow>Embaixadores</Eyebrow>
+          <h2 className="mt-3 text-3xl font-black sm:text-4xl">Quem veste KZN.</h2>
+          <div className="mt-10">
+            <Suspense fallback={<p className="text-muted">A carregar...</p>}>
+              <Ambassadors />
+            </Suspense>
+          </div>
+          <div className="mt-6">
+            <Link href="/embaixadores" className={btnSecondary}>Ver todas as fotos</Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. A experiencia KZN */}
+      <section className="bg-white">
         <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
           <Eyebrow>A experiência KZN</Eyebrow>
           <h2 className="mt-3 max-w-2xl text-3xl font-black sm:text-4xl">Compre com segurança. Vista com confiança.</h2>
@@ -177,7 +200,7 @@ export default function Home() {
           </p>
           <ul className="mt-10 grid gap-4 md:grid-cols-3">
             {EXPERIENCE.map((e) => (
-              <li key={e.n} className="rounded-lg border border-zinc-200 bg-white p-6">
+              <li key={e.n} className="rounded-lg border border-zinc-200 bg-ice p-6">
                 <span className="text-sm font-black text-muted">{e.n}</span>
                 <h3 className="mt-3 text-lg font-black text-ink">{e.titulo}</h3>
                 <p className="mt-2 text-sm text-muted">{e.texto}</p>

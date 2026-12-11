@@ -16,6 +16,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/pedidos" className="text-ink">Pedidos</Link>
           <Link href="/admin/produtos" className="text-ink">Produtos</Link>
           <Link href="/admin/descontos" className="text-ink">Descontos</Link>
+          <Link href="/admin/embaixadores" className="text-ink">Embaixadores</Link>
         </nav>
         <Suspense fallback={<p className="text-muted">A carregar...</p>}>
           <Gate>{children}</Gate>

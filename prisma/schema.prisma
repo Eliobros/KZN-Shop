@@ -116,6 +116,7 @@ model Order {
   longitude           Float?
   referenciaPagamento String      @unique // order_id enviado a Skywallet (max. 20 alfanumericos)
   erroPagamento       String?
+  paidAt              DateTime? // momento em que o pagamento foi confirmado
   deliveredAt         DateTime? // preenchido quando o admin marca DELIVERED
   refundRequestedAt     DateTime?
   refundReason          String? // motivo relatado pelo cliente
@@ -171,4 +172,15 @@ model VerificationCode {
   createdAt  DateTime    @default(now())
 
   @@index([userId, purpose])
+}
+
+/// Fotos de embaixadores (so imagem, sem nome nem link). Mostradas na home e em /embaixadores.
+model AmbassadorPhoto {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  imagem    String // URL Cloudinary
+  ordem     Int      @default(0) // maior = aparece primeiro
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([ordem])
 }

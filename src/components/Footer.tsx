@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { COLECOES, colecaoSlug } from "@/lib/catalog";
 import { btnPrimary } from "@/components/ui";
@@ -25,7 +26,7 @@ export function Footer() {
     <footer className="border-t border-zinc-200 bg-ice">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2 lg:col-span-1">
-          <Link href="/" aria-label="KZN Shop, página inicial" className="text-2xl font-black tracking-tighter text-ink">KZN</Link>
+          <Link href="/" aria-label="KZN Shop, página inicial" className="inline-block"><Image src="/logo-kzn.png" alt="KZN" width={516} height={247} className="h-12 w-auto" /></Link>
           <p className="mt-3 max-w-xs text-sm text-muted">{BRAND_PHRASE}</p>
         </div>
 
@@ -36,6 +37,7 @@ export function Footer() {
               <li key={c}><Link href={`/colecoes?colecao=${colecaoSlug(c)}`} className={link}>{c}</Link></li>
             ))}
             <li><Link href="/colecoes" className={link}>Ver tudo</Link></li>
+            <li><Link href="/embaixadores" className={link}>Embaixadores</Link></li>
           </ul>
         </nav>
 

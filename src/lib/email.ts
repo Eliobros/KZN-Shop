@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 
-const FROM = process.env.EMAIL_FROM ?? "KZN Shop <no-reply@mozhost.shop>";
+// Na Vercel os valores sao literais: aspas coladas por engano tornariam o remetente invalido.
+const FROM = (process.env.EMAIL_FROM ?? "").trim().replace(/^["']+|["']+$/g, "") || "KZN Shop <no-reply@mozhost.shop>";
 
 export async function sendVerificationEmail(to: string, name: string, code: string) {
   const key = process.env.RESEND_API_KEY;

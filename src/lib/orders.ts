@@ -37,7 +37,7 @@ export async function markOrderPaid(orderId: string): Promise<boolean> {
     const wasReleased = order.status === "FAILED" || order.status === "CANCELLED";
     const r = await tx.order.updateMany({
       where: { id: orderId, status: order.status },
-      data: { status: "PAID", erroPagamento: null },
+      data: { status: "PAID", erroPagamento: null, paidAt: new Date() },
     });
     if (r.count !== 1) return false;
     if (!wasReleased) return true;
