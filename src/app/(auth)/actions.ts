@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { consumeCode, issueCode } from "@/lib/auth/codes";
 import { createSession, destroySession } from "@/lib/auth/session";
-import { sendVerificationEmail } from "@/lib/email";
+import { sendVerificationEmail, sendWelcomeEmail } from "@/lib/email";
 import { safeNext, withNext } from "@/lib/auth/redirect";
 
 export type FormState = { error?: string; info?: string } | undefined;
@@ -66,8 +66,17 @@ export async function verifyEmail(_: FormState, formData: FormData): Promise<For
   if (result === "locked") return { error: "Demasiadas tentativas. Pe�a um novo c�digo." };
   if (result === "expired") return { error: "C�digo expirado. Pe�a um novo c�digo." };
 
+  const firstVerification = !user.emailVerifiedAt;
   await db.user.update({ where: { id: user.id }, data: { emailVerifiedAt: user.emailVerifiedAt ?? new Date() } });
   await createSession(user.id);
+  if (firstVerification) {
+    // Boas-vindas: uma falha de e-mail nunca deve impedir o cliente de entrar.
+    try {
+      await sendWelcomeEmail(user.email, user.name);
+    } catch (e) {
+      console.error("[welcome] e-mail de boas-vindas falhou", e);
+    }
+  }
   redirect(safeNext(formData.get("next")) ?? "/conta");
 }
 
